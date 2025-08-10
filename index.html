@@ -1,0 +1,93 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XYZW Adaptation Calculator</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <!-- Site CSS (loads after Bootstrap to allow overrides) -->
+  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="Calculator to adapt Y, Z, W given a custom X2 while preserving total with 15% profit.">
+  <meta property="og:title" content="XYZW Adaptation Calculator">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="">
+  <meta property="og:image" content="">
+  <meta property="og:image:alt" content="">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#fafafa">
+</head>
+<body class="bg-light">
+  <main class="container my-4">
+    <div class="col-lg-8 mx-auto">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h1 class="card-title h3">XYZW Adaptation Calculator</h1>
+          <p class="text-muted">Enter base costs X, Y, Z, W. A 15% profit is added to each to get Xp, Yp, Zp, Wp and total K. Then choose a custom X2, and the tool scales Y, Z, W proportionally so that X2 + Y2 + Z2 + W2 = K. That is, Y2 = a·Y, Z2 = b·Z, W2 = c·W with a = b = c = t.</p>
+
+          <section aria-labelledby="inputs-heading" class="mt-3">
+            <h2 id="inputs-heading" class="h5">Inputs</h2>
+            <form id="calc-form" onsubmit="return false;" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+              <label class="form-label"> X
+                <input id="x" class="form-control" type="number" step="any" min="0" value="1000" required>
+              </label>
+              <label class="form-label"> Y
+                <input id="y" class="form-control" type="number" step="any" min="0" value="800" required>
+              </label>
+              <label class="form-label"> Z
+                <input id="z" class="form-control" type="number" step="any" min="0" value="400" required>
+              </label>
+              <label class="form-label"> W
+                <input id="w" class="form-control" type="number" step="any" min="0" value="200" required>
+              </label>
+              <label class="form-label"> Desired X2
+                <input id="x2" class="form-control" type="number" step="any" min="0" value="800" required>
+              </label>
+              <div class="col-12 d-flex gap-2">
+                <button id="calc-btn" class="btn btn-primary" type="button">Calculate</button>
+                <button id="reset-btn" class="btn btn-outline-secondary" type="reset">Reset</button>
+              </div>
+            </form>
+            <p id="message" role="status" class="text-danger mt-2"></p>
+          </section>
+
+          <section aria-labelledby="profit-heading" class="mt-4">
+            <h2 id="profit-heading" class="h5">With 15% Profit</h2>
+            <div id="profit-outputs" class="list-group">
+              <div class="list-group-item d-flex justify-content-between align-items-center">Xp: <span id="xp">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center">Yp: <span id="yp">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center">Zp: <span id="zp">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center">Wp: <span id="wp">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center"><strong>K = Xp + Yp + Zp + Wp:</strong> <span id="k">-</span></div>
+            </div>
+          </section>
+
+          <section aria-labelledby="adapt-heading" class="mt-4">
+            <h2 id="adapt-heading" class="h5">Adapted Values</h2>
+            <div id="adapt-outputs" class="list-group">
+              <div class="list-group-item d-flex justify-content-between align-items-center">t (a = b = c): <span id="t">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center">a: <span id="a">-</span>, b: <span id="b">-</span>, c: <span id="c">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center">Y2: <span id="y2">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center">Z2: <span id="z2">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center">W2: <span id="w2">-</span></div>
+              <div class="list-group-item d-flex justify-content-between align-items-center"><strong>Total X2 + Y2 + Z2 + W2:</strong> <span id="total2">-</span></div>
+            </div>
+          </section>
+
+          <details class="mt-3">
+            <summary>How it works</summary>
+            <p class="mb-0">We compute profit-added amounts: Xp = 1.15·X, Yp = 1.15·Y, Zp = 1.15·Z, Wp = 1.15·W and K = Xp + Yp + Zp + Wp. Given a chosen X2, the remaining total for Y2 + Z2 + W2 is R = K − X2. To keep fairness, we scale Y, Z, W by the same factor t: t = R / (Y + Z + W). Thus a = b = c = t, and Y2 = t·Y, Z2 = t·Z, W2 = t·W.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
